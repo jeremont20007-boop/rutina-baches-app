@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.rutinadelosbaches.app",
+    "sha256_cert_fingerprints": [
+      "DC:83:DD:C5:4F:42:18:8E:5D:6C:A8:A4:0E:87:59:FB:70:C4:2F:96:D1:19:7D:54:23:FE:17:AC:8C:02:4B:37"
+    ]
+  }
+}]
