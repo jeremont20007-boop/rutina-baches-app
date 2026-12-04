@@ -1,9 +1,9 @@
 /* Service worker de Rutina de los baches. La versión la pone build.py. */
-const VERSION = "018e022a30";
+const VERSION = "ebfb4fc47c";
 const SHELL = "rdb-shell-" + VERSION;
 const FONTS = "rdb-fonts";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
-  "icons/apple-touch-icon.png", "voz/inicio.mp3", "voz/siguiente.mp3", "voz/descanso.mp3",
+  "icons/apple-touch-icon.png", "img/recetario-tapa.webp", "voz/inicio.mp3", "voz/siguiente.mp3", "voz/descanso.mp3",
   "voz/ultima.mp3", "voz/fin.mp3", "voz/bache.mp3"];
 
 self.addEventListener("install", e => {
