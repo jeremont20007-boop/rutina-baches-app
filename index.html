@@ -581,7 +581,9 @@ function phase(pw){
   if(pw<=5)return{name:"Construcción",rounds:3,rest:75,ver:"base",walk:40,lvl:"La de la ficha",hold:1};
   return{name:"Progresión",rounds:3,rest:60,ver:"hard",walk:45,lvl:"Un escalón más",hold:2};
 }
-function dayBlocks(d){const wd=d.getDay();if(wd===0||wd===6)return[];
+/* Modo básico (regalo vencido): solo A y E; si el día no trae ninguno, se proponen A y E. */
+function dayBlocks(d){const b=dayBlocksPlan(d);if(!b.length||!esBasico())return b;const f=b.filter(L=>BASICO_BLOQUES.includes(L));return f.length?f:BASICO_BLOQUES.slice()}
+function dayBlocksPlan(d){const wd=d.getDay();if(wd===0||wd===6)return[];
   const p=weekInfo(d).pw;let b={1:"ABE",2:"CFD",3:"BAE",4:"DFC",5:"ABEF"}[wd].split("");
   if(p<=2&&wd===5)b=["A","B","E"];
   if(p>=6){if(wd===1)b.push("C");if(wd===3)b.push("D");if(wd===2||wd===4)b.push(S.weak)}
@@ -633,6 +635,8 @@ function rHoy(){
   const t=today(),k=dk(t),wi=weekInfo(t),ph=phase(wi.pw),bl=dayBlocks(t),wd=t.getDay();
   let h=`<div class="row"><span class="pill hot"><b>Semana ${wi.pw} de 8</b> · ${ph.name}</span>${wi.cycle>1?`<span class="pill">Ciclo ${wi.cycle}</span>`:""}<span class="pill">${cap(fmtD(t))}</span></div>`;
   if(wi.pre)h+=`<div class="note">Tu plan arranca el lunes ${fmtS(pk(S.start))}. Hasta entonces, probá los bloques con los valores de la semana 1. Cambiás la fecha en Progreso › Ajustes.</div>`;
+  if(esBasico())h+=`<div class="card stack" id="regalo-fin"><p><b>Tu regalo terminó:</b> seguís gratis con Sentadilla y Abdomen.</p>${subLink()}</div>`;
+  else{const rg=regaloHasta();if(rg)h+=`<div class="note" id="regalo-vig">Regalo: tenés la app completa hasta el ${fmtS(rg)}.</div>`}
   h+=`<div class="cols"><div class="stack">`;
   if(bl.length){
     const first=bl.findIndex((_,i)=>!slotDone(k,bl,i));
@@ -666,15 +670,19 @@ function weekStrip(t){const m=monday(t);let h=`<div class="card"><div class="row
 /* ===== EJERCICIOS ===== */
 function rEj(){
   let h=`<div class="chips" role="group" aria-label="Filtrar por bloque"><button class="chip" data-f="T" aria-pressed="${filt==="T"}">Todos</button>`;
-  Object.keys(BLOCKS).forEach(L=>h+=`<button class="chip" data-f="${L}" aria-pressed="${filt===L}">${L} · ${BLOCKS[L]}</button>`);
+  const bas=esBasico(),lock=L=>bas&&!BASICO_BLOQUES.includes(L);
+  Object.keys(BLOCKS).forEach(L=>h+=`<button class="chip" data-f="${L}" aria-pressed="${filt===L}">${lock(L)?"🔒 ":""}${L} · ${BLOCKS[L]}</button>`);
   h+=`</div>`;
-  if(filt!=="T")h+=`<div class="row" style="justify-content:space-between"><p class="muted small" style="flex:1;min-width:180px">Bloque ${filt}: ${(n=>n>4?n+" ejercicios: la app usa tres por vez y los va rotando.":n>3?"cuatro ejercicios, la app usa tres y rota el cuarto.":"tres ejercicios seguidos.")(EX.filter(e=>e.b===filt).length)}</p><button class="btn sm" data-start="${filt}">Hacer bloque ${filt}</button></div>`;
+  if(filt!=="T"&&lock(filt))h+=`<p class="muted small">Incluido en la suscripción.</p>${subLink()}`;
+  else if(filt!=="T")h+=`<div class="row" style="justify-content:space-between"><p class="muted small" style="flex:1;min-width:180px">Bloque ${filt}: ${(n=>n>4?n+" ejercicios: la app usa tres por vez y los va rotando.":n>3?"cuatro ejercicios, la app usa tres y rota el cuarto.":"tres ejercicios seguidos.")(EX.filter(e=>e.b===filt).length)}</p><button class="btn sm" data-start="${filt}">Hacer bloque ${filt}</button></div>`;
   h+=`<div class="grid">`;
   EX.forEach((e,i)=>{if(filt!=="T"&&e.b!==filt)return;
+    if(lock(e.b)){h+=`<button class="excard" data-lock="${i}" style="opacity:.75"><div class="fig" style="filter:grayscale(1)">${svg(staticPose(e))}</div><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag sm">${e.b}</span><h3>🔒 ${esc(e.n)}</h3></div><span class="dose">Incluido en la suscripción</span></button>`;return}
     h+=`<button class="excard" data-ex="${i}"><div class="fig">${svg(staticPose(e))}</div><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag sm">${e.b}</span><h3>${esc(e.n)}</h3></div><span class="dose">${esc(e.dose)}</span></button>`});
   $("#view").innerHTML=h+`</div>`;
   $("#view").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filt=b.dataset.f;rEj()});
   $("#view").querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>ficha(+b.dataset.ex));
+  $("#view").querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>{const e=EX[+b.dataset.lock];openDlg(`<div class="head"><div><div class="eyebrow">Bloque ${e.b} · ${BLOCKS[e.b]}</div><h2 style="font-size:28px">${esc(e.n)}</h2></div>${XBTN}</div>${subCard("Incluido en la suscripción")}`)});
   $("#view").querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startBlock(b.dataset.start,null));
 }
 function openDlg(html,after){const d=$("#dlg");$("#dlg-in").innerHTML=html;$("#dlg-in").scrollTop=0;
@@ -818,7 +826,8 @@ setInterval(()=>{
 /* ===== BLOQUE GUIADO ===== */
 const P={on:false};
 function startBlock(L,dateKey){
-  if(!L)return;const ph=phase(weekInfo(today()).pw),exs=blockEx(L),seq=[];
+  if(!L)return;if(esBasico()&&!BASICO_BLOQUES.includes(L)){openDlg(`<div class="head"><div><h2 style="font-size:28px">Bloque ${esc(L)}</h2></div>${XBTN}</div>${subCard("Incluido en la suscripción")}`);return}
+  const ph=phase(weekInfo(today()).pw),exs=blockEx(L),seq=[];
   for(let r=1;r<=ph.rounds;r++){exs.forEach((o,j)=>{seq.push({k:"prep",r,j,o,dur:r===1&&j===0?5:(j===0?3:5)});seq.push({k:"work",r,j,o,dur:holdSecs(o.e,ph)})});
     if(r<ph.rounds)seq.push({k:"rest",r,dur:ph.rest})}
   seq.push({k:"done"});
@@ -916,6 +925,14 @@ function authGet(){try{return JSON.parse(localStorage.getItem(AKEY)||"null")}cat
 function authSet(o){try{if(o)localStorage.setItem(AKEY,JSON.stringify(o));else localStorage.removeItem(AKEY)}catch(e){}}
 const GATE_ON=!!(CFG.client_id&&CFG.api_url)&&!(Q.has("dev")&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 const authOk=()=>{const a=authGet();return!!(a&&a.until>Date.now())};
+/* Acceso de regalo y modo básico (04/12/2026). Pruebas locales: ?dev=1&nivel=basico · ?dev=1&regalo=AAAA-MM-DD */
+const BASICO_BLOQUES=["A","E"],DEV_LOCAL=Q.has("dev")&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+function esBasico(){if(DEV_LOCAL&&Q.get("nivel")==="basico")return true;const a=authGet();return!!(GATE_ON&&a&&a.nivel==="basico")}
+function regaloHasta(){let h=null;if(DEV_LOCAL&&/^\d{4}-\d{2}-\d{2}$/.test(Q.get("regalo")||""))h=pk(Q.get("regalo")).getTime()+864e5-1;
+  else{const a=authGet();if(GATE_ON&&a&&a.nivel!=="basico"&&a.hasta)h=+a.hasta}
+  return h&&h>Date.now()?new Date(h):null}
+const subLink=()=>CFG.sales_url&&!PLAY?`<a class="btn m wide" href="${esc(CFG.sales_url)}" target="_blank" rel="noopener">Suscribirme</a>`:"";
+const subCard=t=>`<div class="card stack" style="text-align:center" data-sub><h3>${t}</h3><p class="muted">Disponible con la suscripción.</p>${subLink()}</div>`;
 /* Versión de Play Store (TWA): Google no permite enlazar ni nombrar el pago externo dentro de la app. */
 const PLAY=(()=>{let p=Q.get("src")==="play"||document.referrer.startsWith("android-app://");
   try{if(p)localStorage.setItem("rdb.play","1");else p=localStorage.getItem("rdb.play")==="1"}catch(e){}return p})();
@@ -938,7 +955,8 @@ async function onCred(r){const m=$("#gmsg");m.style.color="";m.textContent="Veri
   try{const res=await fetch(CFG.api_url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"check",idToken:r.credential})});
     const d=await res.json();
     if(d.ok){const prev=authGet();if((prev&&prev.email!==d.email)||!d.recetario){try{localStorage.removeItem(RKEY)}catch(e){}REC.data=null;REC.st="";delete S.ref;if(prev&&prev.email!==d.email)delete S.compras;save()}
-      authSet({email:d.email,tok:d.tok||"",recetario:!!d.recetario,until:Date.now()+DIAS_SIN_CONEXION*864e5,at:Date.now()});$("#gate").hidden=true;$("#gate").innerHTML="";document.body.style.overflow="";boot();return}
+      const nivel=d.nivel==="basico"?"basico":"completo",hasta=+d.hasta>0?+d.hasta:0,until=Math.min(Date.now()+DIAS_SIN_CONEXION*864e5,hasta||Infinity);
+      authSet({email:d.email,tok:d.tok||"",recetario:!!d.recetario,nivel,hasta,until,at:Date.now()});$("#gate").hidden=true;$("#gate").innerHTML="";document.body.style.overflow="";boot();return}
     m.style.color="var(--bad)";
     m.textContent=d.error==="inactivo"?`${d.email} no tiene una suscripción activa. Si te suscribiste con otro mail, avisanos.`:"No pudimos validar el ingreso. Probá de nuevo."}
   catch(e){m.style.color="var(--bad)";m.textContent="Sin conexión. Conectate para ingresar."}}
@@ -960,7 +978,8 @@ function drawChat(){const c=$("#chat");if(!c)return;
   c.innerHTML=(CH.msgs.length?CH.msgs.map(msgHtml).join(""):`<div class="msg a">${CH.rec?"Preguntame lo que quieras de esta receta. Son recomendaciones generales, no un plan personalizado.":"Hola. Preguntame por tiempos y repeticiones, cómo hacerlo más fácil o más difícil, o si podés sumar peso."}</div>`)+(CH.busy?`<div class="msg a wait">Pensando…</div>`:"");
   c.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>coachReport(+b.dataset.rep));
   c.scrollTop=c.scrollHeight;$("#cq").textContent=quedanTxt();$("#send").disabled=CH.busy}
-function coach(i,rec){CH.ex=(i??null);CH.rec=rec||null;const ex=CH.ex!=null?EX[CH.ex]:null,R=CH.rec&&REC.data?REC.data.recetas.find(x=>x.cod===CH.rec):null;if(!R)CH.rec=null;
+function coach(i,rec){if(esBasico()){openDlg(`<div class="head"><div><div class="eyebrow">Coach con IA</div><h2 style="font-size:26px">Preguntale al coach</h2></div>${XBTN}</div>${subCard("Coach con IA")}`);return}
+  CH.ex=(i??null);CH.rec=rec||null;const ex=CH.ex!=null?EX[CH.ex]:null,R=CH.rec&&REC.data?REC.data.recetas.find(x=>x.cod===CH.rec):null;if(!R)CH.rec=null;
   const chips=R?["¿Puedo cambiar el pollo?","¿Se puede congelar?","¿Cuánto rinde para dos?"]:ex?[`¿Cuánto tiempo hago ${ex.n.toLowerCase()}?`,"¿Puedo hacer el doble?","¿Le puedo sumar peso?"]:["¿Cuánto tiempo hago cada ejercicio?","¿Puedo hacer el doble de tiempo?","¿Puedo usar pesas?"];
   const h=`<div class="head"><div><div class="eyebrow">Coach con IA</div><h2 style="font-size:26px">Preguntale al coach</h2>${ex?`<span class="pill" style="margin-top:4px">Sobre: ${esc(ex.n)}</span>`:""}</div>${XBTN}</div>
    ${R?`<div class="ctx" id="cctx"><span>Sobre la receta: <b>${esc(R.cod+" · "+R.nombre)}</b></span><button data-qctx aria-label="Quitar el contexto de la receta">×</button></div>`:""}
@@ -1000,7 +1019,7 @@ const REF_PUBLICO=false;
 const REF_ON=(REF_PUBLICO||Q.get("ref")==="1"&&Q.get("dev")==="1")&&!PLAY&&!!CFG.api_url, RKEY="rdb.rec";
 const nrm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const offline=()=>navigator.onLine===false;
-async function apiPost(o){const a=authGet()||{};const r=await fetch(CFG.api_url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({tok:a.tok||""},o))});return r.json()}
+async function apiPost(o){if(esBasico())return{ok:false,error:"basico"};const a=authGet()||{};const r=await fetch(CFG.api_url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({tok:a.tok||""},o))});return r.json()}
 const banner11=(k,t,b)=>`<div class="banner ${k}" role="${k==="err"?"alert":"status"}"><b>${esc(t)}</b>${b?esc(b):""}</div>`;
 const backBtn=(href,txt)=>`<a class="back" href="${href}">‹ ${txt}</a>`;
 /* «‹ Volver»: si la pantalla anterior es la de destino, usa Atrás; si no, reemplaza la entrada (no ensucia el historial) */
@@ -1032,6 +1051,7 @@ async function recLoad(manual){
   catch(e){REC.st=REC.data?"off":(offline()?"off":"err")}
   if(view==="recetas"&&(!silent||antes!==REC.st+"|"+(REC.data&&REC.data.v)+REC.ses))render()}
 function rRecetas(){
+  if(esBasico()){$("#view").innerHTML=subCard("Recetas");return}
   if(!REC.data){const c=recCache();if(c)REC.data=c.data}
   const a=authGet()||{};
   if(!REC.data&&!REC.st){if(a.recetario===false)REC.st="bloq";else{recLoad(false);return}}
@@ -1124,6 +1144,7 @@ async function sugCargar(){
   if(view==="sugerencias"&&$("#sug-lista")){$("#sug-lista").innerHTML=sugLista();bindSugLista()}}
 function bindSugLista(){const b=$("#sug-reintentar");if(b)b.onclick=()=>{SUG.lista=null;$("#sug-lista").innerHTML=sugLista();sugCargar()}}
 function rSug(){
+  if(esBasico()){$("#view").innerHTML=`${backBtn("#progreso","Progreso")}${subCard("Sugerencias")}`;return}
   $("#view").innerHTML=`${backBtn("#progreso","Progreso")}<div><h2 style="font-size:30px">Sugerencias</h2><p class="muted">Contanos qué mejorarías. Te respondemos acá.</p></div>
   <div id="sug-msg">${SUG.msg}</div>
   <div class="card stack"><div><div class="lbl" id="sug-lt">Qué tipo de sugerencia es</div><div class="types" role="group" aria-labelledby="sug-lt">${TIPOS_SUG.map(t=>`<button data-tipo="${t}" aria-pressed="${SUG.tipo===t}">${t}</button>`).join("")}</div></div>
@@ -1198,7 +1219,7 @@ async function refGuardar(){const inp=$("#ref-enlace"),v=inp.value.trim(),btn=$(
 /* ----- Tarjetas de Progreso ----- */
 function cardsExtra(){if(!CFG.api_url)return"";
   return `<div class="cardsx"><a class="card lnk" id="card-sug" href="#sugerencias"><h3>Mandá una sugerencia</h3><p class="muted small">Contanos qué mejorarías y mirá cómo avanza.</p></a>${REF_ON?`<a class="card lnk" id="card-ref" href="#referidos"><h3>Recomendá y ganá</h3><p class="muted small">Con 4 invitados activos, tu app te sale gratis.</p></a>`:""}</div>`}
-window.Baches={recFiltrar,premioPct,enlaceHotmart,nrm,PLAY_MUESTRA_RECETARIO,REF_ON,recData:()=>REC.data};
+window.Baches={esBasico,regaloHasta,BASICO_BLOQUES,recFiltrar,premioPct,enlaceHotmart,nrm,PLAY_MUESTRA_RECETARIO,REF_ON,recData:()=>REC.data};
 function logout(){try{[RKEY,CKEY,SKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}REC.data=null;delete S.ref;delete S.compras;save();authSet(null);try{google.accounts.id.disableAutoSelect()}catch(e){}location.reload()}
 let BOOTED=false;
 function boot(){if(BOOTED)return;BOOTED=true;
