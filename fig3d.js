@@ -10,7 +10,7 @@ const CX = 100, HIPW = 9, SHW = 15;
 const FRONTAL = new Set(["Sentadilla lateral", "Abducción de costado"]);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let renderer, scene, cam, ctr, fig, propG, S, host = null, curName = null, front = false, lastProps = null;
+let HOT, HOT2, renderer, scene, cam, ctr, fig, propG, S, host = null, curName = null, front = false, lastProps = null;
 const up = new THREE.Vector3(0, 1, 0);
 
 function P(q, z) {
@@ -40,12 +40,15 @@ function init() {
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.3; scene.add(ring);
 
   const M = (c, r) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-  const near = M(0xE9D3B0, .55), far = M(0xC9B08A, .6), torso = M(0xFF8A3D, .5), joint = M(0x2B3440, .4);
+  const near = M(0xE9D3B0, .55), far = M(0xC9B08A, .6), torso = M(0xD8C4A6, .55), joint = M(0x2B3440, .4);
+  /* músculo que trabaja: rojo que late (como los mapas musculares de los reels) */
+  HOT = new THREE.MeshStandardMaterial({ color: 0xE0342C, roughness: .45, emissive: 0xFF2A1A, emissiveIntensity: .4 });
+  HOT2 = new THREE.MeshStandardMaterial({ color: 0xB8261F, roughness: .5, emissive: 0xFF2A1A, emissiveIntensity: .3 });
   fig = new THREE.Group(); scene.add(fig);
   propG = new THREE.Group(); scene.add(propG);
   const cyl = new THREE.CylinderGeometry(1, 1, 1, 16), sph = new THREE.SphereGeometry(1, 20, 14);
-  const seg = (r, m) => { const o = new THREE.Mesh(cyl, m); o.castShadow = true; o.userData.r = r; fig.add(o); return o; };
-  const ball = (r, m) => { const o = new THREE.Mesh(sph, m); o.scale.setScalar(r); o.castShadow = true; fig.add(o); return o; };
+  const seg = (r, m) => { const o = new THREE.Mesh(cyl, m); o.castShadow = true; o.userData.r = r; o.userData.m0 = m; fig.add(o); return o; };
+  const ball = (r, m) => { const o = new THREE.Mesh(sph, m); o.scale.setScalar(r); o.castShadow = true; o.userData.m0 = m; fig.add(o); return o; };
   S = {
     thigh1: seg(5.5, near), shin1: seg(4.5, near), foot1: seg(3, near),
     thigh2: seg(5.5, far), shin2: seg(4.5, far), foot2: seg(3, far),
@@ -54,6 +57,21 @@ function init() {
     head: ball(9.5, near), j: [...Array(12)].map(() => ball(4.2, joint)),
     cyl, mats: { prop: M(0x6B7785, .8), acc: M(0x5BD08A, .5) }
   };
+}
+
+/* grupo muscular → piezas del maniquí (1 = lado cercano, 2 = lejano) */
+const GRUPOS = {
+  piernas: ["thigh1", "thigh2"], gluteos: ["pelvis", "j0", "j1"], pantorrillas: ["shin1", "shin2"],
+  abdomen: ["torso"], pecho: ["torso", "shoulders"], espalda: ["torso", "shoulders"],
+  hombros: ["shoulders", "j6", "j7"], brazos: ["ua1", "ua2"], agarre: ["fa1", "fa2"]
+};
+function muscles(list) {
+  const on = new Set();
+  (list || []).forEach(g => (GRUPOS[g] || []).forEach(k => on.add(k)));
+  const piece = k => k[0] === "j" ? S.j[+k.slice(1)] : S[k];
+  ["thigh1","thigh2","shin1","shin2","ua1","ua2","fa1","fa2","torso","pelvis","shoulders"].forEach(k => S[k].material = S[k].userData.m0);
+  S.j.forEach(b => b.material = b.userData.m0);
+  on.forEach(k => { const o = piece(k); if (o) o.material = /2$|j1|j7/.test(k) ? HOT2 : HOT; });
 }
 
 function place(m, a, b) {
@@ -96,7 +114,7 @@ function resize() {
 let ro = null;
 
 /* Pone el visor dentro de el y lo encuadra para el ejercicio name. */
-export function attach(el, name) {
+export function attach(el, name, mus) {
   if (!renderer) init();
   host = el; el.appendChild(renderer.domElement);
   /* fondo = color de la tarjeta que lo contiene (sin transparencia: algunos celulares la pintan negra) */
@@ -108,6 +126,7 @@ export function attach(el, name) {
     curName = name; front = FRONTAL.has(name); lastProps = undefined;
     cam.position.set(190, 150, 330); ctr.target.set(0, 70, 0); ctr.update();
   }
+  muscles(mus);
 }
 export function owns(el) { return host === el && renderer && renderer.domElement.parentNode === el; }
 export function release(el) { if (host === el) { host = null; if (ro) ro.disconnect(); renderer?.domElement.remove(); } }
@@ -133,6 +152,8 @@ export function draw(b, props) {
     if (m.userData.bag) m.position.set(mid.x, mid.y - 6, mid.z);
     if (m.userData.wheel) m.position.set(mid.x, 9, mid.z);
   });
+  const k = .5 + .5 * Math.sin(performance.now() / 380);
+  HOT.emissiveIntensity = .2 + .45 * k; HOT2.emissiveIntensity = .15 + .35 * k;
   ctr.update(); renderer.render(scene, cam);
 }
 

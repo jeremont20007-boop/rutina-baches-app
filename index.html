@@ -98,6 +98,7 @@ p{margin:.3em 0}
 .excard .dose{font-size:12px;color:var(--muted)}
 .fig svg{display:block;width:100%;height:auto}
 .fig.anim{position:relative}
+.pill.mus{color:var(--ink)}.pill.mus i{width:9px;height:9px;border-radius:50%;background:#E0342C;box-shadow:0 0 6px #FF2A1A}
 .fig.f3d{aspect-ratio:1/1;overflow:hidden}
 .fig3d-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;border-radius:inherit;touch-action:none;cursor:grab}
 .f3d-tg{position:absolute;top:6px;right:6px;z-index:2;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--ink);font:700 14px/1 inherit;cursor:pointer}
@@ -172,6 +173,14 @@ ol.steps li::marker{font-family:var(--display);font-weight:700;color:var(--accen
 .pl-wrap{max-width:1040px;width:100%;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;flex:1}
 .pl-top{display:flex;align-items:center;gap:10px}
 .pl-top>div{flex:1;min-width:0}
+.pl-scheme{font-size:13px;color:var(--muted);margin-top:8px}.pl-scheme b{color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+.pl-list{list-style:none;margin:6px -16px 0;padding:0 16px 2px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pl-list li{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:5px 10px 5px 5px;font-size:13px;background:var(--card);white-space:nowrap}
+.pl-list li span{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--line);font-weight:700;font-size:13px}
+.pl-list li small{color:var(--muted);font-size:11px}
+.pl-list li.on{border-color:var(--accent)}.pl-list li.on span{background:var(--accent);color:#101318}
+.pl-list li.ok{opacity:.55}
+.pl-num{display:inline-grid;place-items:center;min-width:1.1em;padding:0 .12em;margin-right:.25em;border-radius:.14em;background:var(--accent);color:#101318;font-size:.8em;vertical-align:.08em}
 .segs{display:flex;gap:4px}
 .segs i{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .segs i b{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
@@ -527,6 +536,48 @@ const SILLA={t:"chair",x:2,y:140,w:46};
  key:"Costillas adentro: que la espalda no se arquee.",err:"Arquear la cintura para subir. Mejor menos peso.",
  easy:"Sentado en una silla o con la mochila más liviana.",hard:"Con más peso, o a un brazo alternando."}
 )})();
+/* ===== Mapa muscular (06/12/2026): qué trabaja cada ejercicio. Se pinta en rojo en el maniquí 3D y se lee en la ficha y el bloque. ===== */
+const MUS_TXT={piernas:"piernas",gluteos:"glúteos",pantorrillas:"pantorrillas",abdomen:"abdomen",pecho:"pecho",espalda:"espalda",hombros:"hombros",brazos:"brazos",agarre:"agarre"};
+const MUS={"Sentadilla con pausa":["piernas","gluteos"],"Puente de glúteos":["gluteos","piernas"],"Elevación de talones":["pantorrillas"],
+ "Sentadilla búlgara":["piernas","gluteos"],"Peso muerto a una pierna":["gluteos","piernas"],"Sentadilla en la pared":["piernas"],"Sentadilla a una pierna asistida":["piernas","gluteos"],
+ "Hip thrust en el sillón":["gluteos"],"Estocada hacia atrás":["piernas","gluteos"],"Abducción de costado":["gluteos"],
+ "Subida al escalón":["piernas","gluteos"],"Sentadilla lateral":["piernas","gluteos"],"Sentadilla con salto":["piernas","gluteos","pantorrillas"],"Sentadilla profunda agarrado":["piernas","gluteos"],
+ "Rueda abdominal":["abdomen","hombros"],"Plancha":["abdomen"],"Puente a una pierna":["gluteos","piernas"],"Elevación de rodillas":["abdomen"],
+ "Dominada con agarre neutro":["espalda","brazos"],"Fondos en paralelas":["pecho","brazos","hombros"],"Colgarse de la barra":["agarre","espalda"],
+ "Flexiones de brazos":["pecho","brazos","hombros"],"Flexiones en pica":["hombros","brazos"],"Press de hombros con mochila":["hombros","brazos"],"Remo con mochila":["espalda","brazos"]};
+
+/* ===== Bloque G · Movilidad animal (06/12/2026): 4 movimientos en el piso, fuera del plan semanal. Entrada en calor o día liviano. ===== */
+BLOCKS.G="Movilidad animal";
+EX.push(
+{b:"G",n:"Paso del oso",dose:"20 a 40 s",poses:[
+  {label:"Rodillas a 3 cm del piso",ks:[-1,-1],hip:[116,124],torso:-90,hd:-100,a1:[140,170],a2:[152,172],f1:[4,8],f2:[4,8],w1:[64,175],w2:[48,175]},
+  {label:"Mano y pie contrarios",ks:[-1,-1],hip:[112,124],torso:-90,hd:-100,a1:[152,172],a2:[140,170],f1:[4,8],f2:[4,8],w1:[50,175],w2:[62,175],focus:[116,166,13]}],
+ steps:["En cuatro patas, manos debajo de los hombros y rodillas debajo de la cadera.","Despegá las rodillas 3 cm del piso: la espalda queda plana como una mesa.","Avanzá cortito, mano y pie contrarios a la vez, sin subir la cola."],
+ key:"Rodillas bajitas y espalda quieta: la panza hace el trabajo.",err:"Subir la cola como una V. Si pasa, achicá el paso.",
+ easy:"Quedarte quieto con las rodillas despegadas, sin caminar.",hard:"Pasos más largos o hacia atrás."},
+{b:"G",n:"Sapo",dose:"8 a 10",poses:[
+  {label:"Abajo, manos al piso",hip:[84,166],torso:140,hd:125,a1:[100,175],a2:[96,175],w1:[130,176],w2:[126,176]},
+  {label:"Cola arriba",hip:[92,112],torso:60,hd:40,a1:[100,175],a2:[96,175],w1:[130,176],w2:[126,176],focus:[92,140,14],arrow:[[60,150],[60,112]]}],
+ steps:["Pies algo más abiertos que la cadera. Bajá a cuclillas y apoyá las manos en el piso, delante de los pies.","Sin despegar las manos, subí la cola estirando las piernas hasta sentir la parte de atrás.","Volvé a bajar despacio, con el pecho entre las rodillas."],
+ key:"Las manos no se mueven: sube y baja solo la cadera.",err:"Rebotar abajo. El movimiento es lento y controlado.",
+ easy:"Manos sobre un escalón o un libro grueso.",hard:"Quedarte 2 s arriba con las piernas bien estiradas."},
+{b:"G",n:"Cangrejo con alcance",dose:"6 por lado",poses:[
+  {label:"Sentado, manos atrás",hip:[92,168],torso:215,hd:200,a1:[150,175],a2:[146,175],w1:[60,176],w2:[56,176]},
+  {label:"Cadera arriba y alcance",hip:[112,128],torso:265,hd:240,a1:[150,175],a2:[146,175],w1:[60,176],w2:[14,104],focus:[112,132,14],arrow:[[100,166],[100,136]]}],
+ steps:["Sentado, pies apoyados y manos en el piso detrás de la cola, con los dedos hacia afuera.","Empujá con los talones y subí la cadera hasta formar una mesa.","Pasá un brazo por encima de la cabeza hacia el otro lado y volvé. Alterná."],
+ key:"La cadera sube primero; el brazo acompaña sin apuro.",err:"Dejar caer la cadera mientras el brazo viaja.",
+ easy:"Solo subir y bajar la cadera, sin alcance.",hard:"Sostené 2 s con el brazo estirado."},
+{b:"G",n:"Del perro a la cobra",dose:"6 a 8",poses:[
+  {label:"Perro: V invertida",ks:[-1,-1],hip:[115,100],torso:-43,a1:[136,172],a2:[132,172],f1:[-2,8],f2:[-2,8],w1:[46,175],w2:[42,175]},
+  {label:"Cobra: pecho arriba",es:[1,1],hip:[118,168],torso:-133,hd:-160,a1:[188,175],a2:[184,175],f1:[10,1],f2:[10,1],w1:[80,176],w2:[76,176],focus:[84,140,14]}],
+ steps:["Empezá en V invertida: manos y pies en el piso, la cola bien arriba.","Bajá la cadera hacia el piso y llevá el pecho adelante y arriba, con los brazos casi estirados.","Volvé a la V empujando el piso con las manos."],
+ key:"Hombros lejos de las orejas en las dos posiciones.",err:"Hundir los hombros en la cobra. Doblá un poco los codos.",
+ easy:"La cobra con los antebrazos en el piso.",hard:"Una pausa de 2 s en cada posición."});
+Object.assign(MUS,{"Paso del oso":["abdomen","hombros","piernas"],"Sapo":["piernas","gluteos"],"Cangrejo con alcance":["gluteos","hombros"],"Del perro a la cobra":["espalda","hombros"]});
+EX.forEach(e=>{e.m=MUS[e.n]||[]});
+const musTxt=e=>{const t=(e.m||[]).map(k=>MUS_TXT[k]);return t.length?t.length>1?t.slice(0,-1).join(", ")+" y "+t[t.length-1]:t[0]:""};
+const musPill=e=>e.m&&e.m.length?`<span class="pill mus"><i></i>Trabaja ${esc(musTxt(e))}</span>`:"";
+
 Object.assign(HOLD,{"Flexiones de brazos":0.3,"Flexiones en pica":0.3,"Remo con mochila":0.6,"Press de hombros con mochila":0.4});
 const lerp=(a,b,u)=>a+(b-a)*u, lp=(A,B,u)=>[lerp(A[0],B[0],u),lerp(A[1],B[1],u)];
 const ease=u=>0.5-0.5*Math.cos(Math.PI*Math.min(1,Math.max(0,u)));
@@ -570,7 +621,7 @@ function set3d(el,a){
   f3load().then(m=>{
     if(!m){if(b)b.hidden=true;off();return}
     if(S.fig3d===false||!el.isConnected||ANIMS.get(el)!==a)return;
-    el.classList.add("f3d");m.attach(el,a.E.n);a.d3=true;a.tg.hidden=true});
+    el.classList.add("f3d");m.attach(el,a.E.n,a.E.m);a.d3=true;a.tg.hidden=true});
 }
 (function loop(now){
   for(const [el,a] of ANIMS){if(!el.isConnected){if(a.d3&&F3)F3.release(el);ANIMS.delete(el);continue}
@@ -623,7 +674,7 @@ function markSlot(k,L,on){const a=[...doneL(k)];if(on)a.push(L);else{const j=a.l
 function dayCount(d){const bl=dayBlocks(d),k=dk(d);let n=0;bl.forEach((_,i)=>{if(slotDone(k,bl,i))n++});return[n,bl.length]}
 const satKey=d=>dk(d.getDay()===0?addD(d,-1):d);
 /* Bloques de más de 3: la app usa 3 y rota. Con 4 queda afuera uno por vez (como en el libro); con más, avanza de a 3. */
-function rotSet(L){const list=EX.map((e,i)=>({e,i})).filter(o=>o.e.b===L),n=list.length;if(n<=3)return{use:list,out:[]};
+function rotSet(L){const list=EX.map((e,i)=>({e,i})).filter(o=>o.e.b===L),n=list.length;if(n<=3||L==="G")return{use:list,out:[]};
   const r=S.rot[L]||0,s=n===4?r+1:3*r,keep=new Set([0,1,2].map(j=>(s+j)%n));return{use:list.filter((_,j)=>keep.has(j)),out:list.filter((_,j)=>!keep.has(j))}}
 function blockEx(L){return rotSet(L).use}
 function benched(L){const o=rotSet(L).out;return o.length?{n:o.map(x=>x.e.n).join(" · ")}:null}
@@ -683,6 +734,7 @@ function rHoy(){
       <div class="slot" style="margin-top:10px"><div class="info"><b>${w?"Hecha. Buen cierre de semana.":"¿La hiciste?"}</b></div><button class="check" aria-pressed="${w}" aria-label="Marcar caminata como hecha" data-walk="${sk}">${CHECK}</button></div></div>
       <p class="muted small">¿Querés sumar fuerza igual? Elegí un bloque en Ejercicios.</p>`;
   }
+  h+=`<div class="card slot"><span class="tag">G</span><div class="info"><h3>${BLOCKS.G}</h3><div class="exs">Opcional · ${EX.filter(e=>e.b==="G").map(e=>esc(e.n)).join(" · ")}</div><p class="muted small" style="margin-top:4px">${bl.length?"Entrada en calor antes del primer bloque.":"Para un día liviano, además de la caminata."}</p><button class="btn sm ghost" style="margin-top:8px" data-start="G">Empezar</button></div></div>`;
   h+=`</div><div class="stack">`+weekStrip(t)+remCard()+`</div></div>`;
   $("#view").innerHTML=h;
   $("#view").querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startBlock(b.dataset.start,k));
@@ -703,7 +755,7 @@ function rEj(){
   Object.keys(BLOCKS).forEach(L=>h+=`<button class="chip" data-f="${L}" aria-pressed="${filt===L}">${lock(L)?"🔒 ":""}${L} · ${BLOCKS[L]}</button>`);
   h+=`</div>`;
   if(filt!=="T"&&lock(filt))h+=`<p class="muted small">Incluido en la suscripción.</p>${subLink()}`;
-  else if(filt!=="T")h+=`<div class="row" style="justify-content:space-between"><p class="muted small" style="flex:1;min-width:180px">Bloque ${filt}: ${(n=>n>4?n+" ejercicios: la app usa tres por vez y los va rotando.":n>3?"cuatro ejercicios, la app usa tres y rota el cuarto.":"tres ejercicios seguidos.")(EX.filter(e=>e.b===filt).length)}</p><button class="btn sm" data-start="${filt}">Hacer bloque ${filt}</button></div>`;
+  else if(filt!=="T")h+=`<div class="row" style="justify-content:space-between"><p class="muted small" style="flex:1;min-width:180px">Bloque ${filt}: ${filt==="G"?"cuatro movimientos de movilidad seguidos. Sirve de entrada en calor o para un día liviano; no suma al plan.":(n=>n>4?n+" ejercicios: la app usa tres por vez y los va rotando.":n>3?"cuatro ejercicios, la app usa tres y rota el cuarto.":"tres ejercicios seguidos.")(EX.filter(e=>e.b===filt).length)}</p><button class="btn sm" data-start="${filt}">Hacer bloque ${filt}</button></div>`;
   h+=`<div class="grid">`;
   EX.forEach((e,i)=>{if(filt!=="T"&&e.b!==filt)return;
     if(lock(e.b)){h+=`<button class="excard" data-lock="${i}" style="opacity:.75"><div class="fig" style="filter:grayscale(1)">${svg(staticPose(e))}</div><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag sm">${e.b}</span><h3>🔒 ${esc(e.n)}</h3></div><span class="dose">Incluido en la suscripción</span></button>`;return}
@@ -733,7 +785,7 @@ function tiempos(E){const cur=phase(weekInfo(today()).pw).name;
     return `<div class="trow${ph.name===cur?" on":""}"><span><b>${sem}</b><small>${ph.name}${ph.name===cur?" · tu etapa":""}</small></span><span><b>${t.txt}</b><small>${ph.rounds} vueltas · ${ph.rest} s de descanso</small></span></div>`}).join("")}</div>
   <p class="muted small" style="margin-top:6px">Cada vuelta pasa por los ejercicios del bloque ${E.b} sin pausa; el descanso va al final de la vuelta. El bloque completo dura unos ${blockMin(E.b,phase(weekInfo(today()).pw))} minutos. Hacé las repeticiones lento y controlado: si terminás antes, no pasa nada, no hace falta llenar el tiempo.</p>`}
 function ficha(i){const e=EX[i];
-  const h=`<div class="head"><span class="tag">${e.b}</span><div><div class="eyebrow">Bloque ${e.b} · ${BLOCKS[e.b]}</div><h2 style="font-size:28px">${esc(e.n)}</h2><span class="pill" style="margin-top:4px">${esc(e.dose)}</span></div>${XBTN}</div>
+  const h=`<div class="head"><span class="tag">${e.b}</span><div><div class="eyebrow">Bloque ${e.b} · ${BLOCKS[e.b]}</div><h2 style="font-size:28px">${esc(e.n)}</h2><div class="row" style="margin-top:4px;gap:6px"><span class="pill">${esc(e.dose)}</span>${musPill(e)}</div></div>${XBTN}</div>
   <div class="fig" id="fx"></div>
   <div class="poses" style="margin-top:10px">${e.poses.map(p=>`<figure><div class="fig">${svg(p)}</div><figcaption>${esc(p.label||"")}</figcaption></figure>`).join("")}</div>
   ${tiempos(e)}
@@ -855,7 +907,7 @@ setInterval(()=>{
 /* ===== BLOQUE GUIADO ===== */
 const P={on:false};
 function startBlock(L,dateKey){
-  if(!L)return;if(esBasico()&&!BASICO_BLOQUES.includes(L)){openDlg(`<div class="head"><div><h2 style="font-size:28px">Bloque ${esc(L)}</h2></div>${XBTN}</div>${subCard("Incluido en la suscripción")}`);return}
+  if(!L)return;if(L==="G")dateKey=null;if(esBasico()&&!BASICO_BLOQUES.includes(L)){openDlg(`<div class="head"><div><h2 style="font-size:28px">Bloque ${esc(L)}</h2></div>${XBTN}</div>${subCard("Incluido en la suscripción")}`);return}
   const ph=phase(weekInfo(today()).pw),exs=blockEx(L),seq=[];
   for(let r=1;r<=ph.rounds;r++){exs.forEach((o,j)=>{seq.push({k:"prep",r,j,o,dur:r===1&&j===0?5:(j===0?3:5)});seq.push({k:"work",r,j,o,dur:holdSecs(o.e,ph)})});
     if(r<ph.rounds)seq.push({k:"rest",r,dur:ph.rest})}
@@ -867,6 +919,8 @@ function startBlock(L,dateKey){
    <div class="pl-top"><span class="tag">${L}</span><div><div class="eyebrow">Bloque ${L} · ${BLOCKS[L]}</div><div class="muted small" id="pl-round"></div></div>
     <button class="iconbtn" id="pl-x" aria-label="Salir del bloque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <div class="segs" id="pl-segs">${exs.map(()=>"<i><b></b></i>").join("")}</div>
+   <div class="pl-scheme"><b>Circuito</b> ${ph.rounds} vueltas × ${exs.length} ejercicios · ${ph.rest} s de descanso al final de cada vuelta</div>
+   <ol class="pl-list" id="pl-list">${exs.map((o,j)=>`<li><span>${j+1}</span>${esc(o.e.n)}<small>${esc(o.e.dose)}</small></li>`).join("")}</ol>
    <div id="pl-main" class="pl-body"></div></div>`;
   $("#pl-x").onclick=()=>{if(P.seq[P.i]?.k==="done"||confirm("¿Salir del bloque? No se marca como hecho."))closePlayer()};
   next();
@@ -891,12 +945,13 @@ function tick(){const s=P.s;if(!s||s.k==="done")return;const el=elapsed(),R=$("#
 }
 function drawStep(){const s=P.s,ph=P.ph;
   $("#pl-round").textContent=`Vuelta ${s.r} de ${ph.rounds} · Semana ${weekInfo(today()).pw} · ${ph.name}`;
+  document.querySelectorAll("#pl-list li").forEach((li,j)=>{li.className=s.k==="rest"?"":j===s.j?"on":j<s.j?"ok":""});
   let E,head,body="",btn;
   if(s.k==="rest"){E=P.exs[0].e;head=`<div class="phase rest">Descanso · respirá</div><div class="pl-name">Próxima vuelta</div><p class="muted">${P.exs.map(o=>esc(o.e.n)).join(" → ")}</p>`;
     btn=`<button class="btn ghost sm" id="pl-plus">+15 s</button><button class="btn" id="pl-next">Seguir ya</button>`}
   else{E=s.o.e;const prep=s.k==="prep",hs=P.dur;
     head=`<div class="phase ${prep?"prep":"work"}">${prep?(s.j===0?"Preparate":"Siguiente · cambiá de posición"):"Ejercicio "+(s.j+1)+" de "+P.exs.length}</div>
-      <div class="pl-name">${esc(E.n)}</div><div class="row"><span class="pill hot"><b>${prep?esc(E.dose):(hs?"Sostené "+hs+" s":esc(E.dose))}</b></span></div>
+      <div class="pl-name"><span class="pl-num">${s.j+1}</span>${esc(E.n)}</div><div class="row" style="gap:6px"><span class="pill hot"><b>${prep?esc(E.dose):(hs?"Sostené "+hs+" s":esc(E.dose))}</b></span>${musPill(E)}</div>
       <p class="muted small" style="margin-top:6px">${esc(verText(E,ph))}</p>`;
     body=`<div class="kv"><b>La clave</b>${esc(E.key)}</div><details class="more"><summary>Paso a paso y error común</summary><ol class="steps">${E.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="kv bad"><b>Error común</b>${esc(E.err)}</div></details>`;
     btn=prep?`<button class="btn" id="pl-next">Ya estoy</button>`:hs?`<button class="btn" id="pl-next">Siguiente</button>`:`<button class="btn" id="pl-next">Listo</button>`}
