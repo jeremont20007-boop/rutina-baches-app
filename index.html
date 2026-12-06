@@ -97,6 +97,11 @@ p{margin:.3em 0}
 .excard h3{font-size:18px}
 .excard .dose{font-size:12px;color:var(--muted)}
 .fig svg{display:block;width:100%;height:auto}
+.fig.anim{position:relative}
+.fig.f3d{aspect-ratio:1/1;overflow:hidden}
+.fig3d-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;border-radius:inherit;touch-action:none;cursor:grab}
+.f3d-tg{position:absolute;top:6px;right:6px;z-index:2;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--ink);font:700 14px/1 inherit;cursor:pointer}
+.f3d-tg[hidden]{display:none}
 /* progreso */
 .plan{display:grid;grid-template-columns:34px repeat(6,minmax(0,1fr));gap:4px;font-size:12px}
 .plan .h{text-align:center;color:var(--muted);font-family:var(--display);font-size:14px;text-transform:uppercase}
@@ -545,16 +550,40 @@ function poseAt(E,t){
   const p=mix(p0,p1,u);p.focus=u>0.15?p1.focus:null;p.arrow=(x<go&&p1.arrow)?p1.arrow:null;p.mark=null;p.label=E.n;return p;
 }
 const ANIMS=new Map();
-function animate(el,E){ANIMS.set(el,{E,t0:performance.now()});el.innerHTML=svg(poseAt(E,0))}
+/* Figura 3D (06/12/2026): un visor WebGL compartido (fig3d.js) que se carga recién cuando hace falta.
+   Sin WebGL o sin el módulo queda el dibujo de perfil de siempre. */
+let F3=null,F3p=null;
+const f3load=()=>F3p||(F3p=import("./fig3d.js").then(m=>(F3=m.supported()?m:null)).catch(()=>null));
+function animate(el,E){
+  el.classList.add("anim");
+  el.innerHTML='<div class="f2d"></div><button class="f3d-tg" type="button" aria-label="Cambiar entre vista 3D y de perfil"></button>';
+  const a={E,t0:performance.now(),tg:el.querySelector(".f2d"),d3:false};ANIMS.set(el,a);
+  a.tg.innerHTML=svg(poseAt(E,0));
+  el.querySelector(".f3d-tg").onclick=ev=>{ev.stopPropagation();S.fig3d=!S.fig3d;save();set3d(el,a)};
+  set3d(el,a);
+}
+function set3d(el,a){
+  const b=el.querySelector(".f3d-tg");
+  const off=()=>{a.d3=false;el.classList.remove("f3d");a.tg.hidden=false};
+  if(S.fig3d===false){if(F3)F3.release(el);off();if(b)b.textContent="3D";return}
+  if(b)b.textContent="2D";
+  f3load().then(m=>{
+    if(!m){if(b)b.hidden=true;off();return}
+    if(S.fig3d===false||!el.isConnected||ANIMS.get(el)!==a)return;
+    el.classList.add("f3d");m.attach(el,a.E.n);a.d3=true;a.tg.hidden=true});
+}
 (function loop(now){
-  for(const [el,a] of ANIMS){if(!el.isConnected){ANIMS.delete(el);continue}
-    if(a.frozen)continue; el.innerHTML=svg(poseAt(a.E,(now-a.t0)/1000));}
+  for(const [el,a] of ANIMS){if(!el.isConnected){if(a.d3&&F3)F3.release(el);ANIMS.delete(el);continue}
+    if(a.d3){
+      if(F3&&F3.owns(el)){if(!a.frozen||!a.p)a.p=poseAt(a.E,(now-a.t0)/1000);F3.draw(build(a.p),a.p.props);continue}
+      a.d3=false;el.classList.remove("f3d");a.tg.hidden=false}
+    if(a.frozen)continue; a.tg.innerHTML=svg(poseAt(a.E,(now-a.t0)/1000));}
   requestAnimationFrame(loop);
 })(performance.now());
 
 /* ===== Datos y almacenamiento ===== */
 const KEY="rdb.v1";
-const DEF={start:null,weak:"B",voice:true,beep:true,done:{},walk:{},rot:{B:0,D:0},rem:{on:false,min:50,next:0},onb:false};
+const DEF={fig3d:true,start:null,weak:"B",voice:true,beep:true,done:{},walk:{},rot:{B:0,D:0},rem:{on:false,min:50,next:0},onb:false};
 function load(){let s={};try{s=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
   const o=JSON.parse(JSON.stringify(DEF));Object.assign(o,s);o.rem=Object.assign({},DEF.rem,s.rem||{});o.rot=Object.assign({},DEF.rot,s.rot||{});return o}
 let S=load();
