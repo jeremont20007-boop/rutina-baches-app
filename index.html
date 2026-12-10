@@ -974,6 +974,7 @@ function finish(){clearInterval(P.tick);
   if(EX.filter(e=>e.b===P.L).length>3)S.rot[P.L]=(S.rot[P.L]||0)+1;
   if(S.rem.on)S.rem.next=Date.now()+S.rem.min*6e4;save();
   const min=Math.max(1,Math.round((Date.now()-P.tStart)/6e4));
+  uso("bache",min);
   beepGo();say("fin");wake(false);
   document.querySelectorAll("#pl-segs b").forEach(b=>b.style.transform="scaleX(1)");
   $("#pl-round").textContent="Terminado";
@@ -1005,6 +1006,10 @@ navigator.serviceWorker?.addEventListener("message",e=>{if(e.data==="bache")fire
 /* ===== Acceso de suscriptores (Ingresar con Google) ===== */
 const CFG={"client_id": "564722956087-ncf659oo0ea7snbfethlp353iilj0kmt.apps.googleusercontent.com", "api_url": "https://script.google.com/macros/s/AKfycbxAwlwsPQuQmWWnPulDN594KQYeVHOAyg5BMcWc9jDKleLuM-pJbvHRNkNsWZx6V-ZZ4w/exec", "sales_url": "https://pay.hotmart.com/N108781723P", "recetario_url": "https://pay.hotmart.com/O108759879I?off=f718sbk1", "afiliacion_url": "https://pay.hotmart.com/PENDIENTE", "hotmart_cuenta_url": "https://www.hotmart.com/es"};
 const AKEY="rdb.auth",DIAS_SIN_CONEXION=7;
+/* Uso para el informe grupal de instituciones (09/12/2026): una marca por día al abrir y una por bache terminado. Sin datos de salud. */
+function uso(ev,min){if(!GATE_ON)return;const a=authGet();if(!a||!a.tok)return;
+  if(ev==="abrir"){const d=dk(today());if(localStorage.getItem("baches_uso_dia")===d)return;localStorage.setItem("baches_uso_dia",d)}
+  try{fetch(CFG.api_url,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"uso",tok:a.tok,ev:ev,min:min||0})}).catch(()=>{})}catch(e){}}
 function authGet(){try{return JSON.parse(localStorage.getItem(AKEY)||"null")}catch(e){return null}}
 function authSet(o){try{if(o)localStorage.setItem(AKEY,JSON.stringify(o));else localStorage.removeItem(AKEY)}catch(e){}}
 const GATE_ON=!!(CFG.client_id&&CFG.api_url)&&!(Q.has("dev")&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
@@ -1307,6 +1312,7 @@ window.Baches={esBasico,regaloHasta,BASICO_BLOQUES,recFiltrar,premioPct,enlaceHo
 function logout(){try{[RKEY,CKEY,SKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}REC.data=null;delete S.ref;delete S.compras;save();authSet(null);try{google.accounts.id.disableAutoSelect()}catch(e){}location.reload()}
 let BOOTED=false;
 function boot(){if(BOOTED)return;BOOTED=true;
+  uso("abrir");
   if(COACH_ON){const f=$("#coach-fab");f.hidden=false;f.onclick=()=>coach(null)}go(location.hash.slice(1)||"hoy");if(!S.onb&&!Q.has("hoy"))welcome()}
 if(GATE_ON&&!authOk())gate();else boot();
 </script>
