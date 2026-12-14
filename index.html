@@ -574,11 +574,60 @@ EX.push(
  key:"Hombros lejos de las orejas en las dos posiciones.",err:"Hundir los hombros en la cobra. Doblá un poco los codos.",
  easy:"La cobra con los antebrazos en el piso.",hard:"Una pausa de 2 s en cada posición."});
 Object.assign(MUS,{"Paso del oso":["abdomen","hombros","piernas"],"Sapo":["piernas","gluteos"],"Cangrejo con alcance":["gluteos","hombros"],"Del perro a la cobra":["espalda","hombros"]});
+/* ===== Bloque H · Estiramiento (14/12/2026, pedido de Jeremías): 6 estiramientos sostenidos, fuera del plan semanal.
+   Una vuelta, de 20 a 30 s por lado sin rebotar; los de un lado (lados:2) se hacen de los dos lados. ===== */
+BLOCKS.H="Estiramiento";
+EX.push(
+{b:"H",n:"Gemelos en la pared",dose:"20 a 30 s por lado",lados:2,poses:[
+  {label:"Manos en la pared",hip:[100,102],torso:180,a1:[104,175],a2:[96,175],w1:[146,62],w2:[144,64],props:[{t:"wall",x:150,side:"r"}]},
+  {label:"Talón de atrás al piso",hip:[100,108],torso:165,a1:[126,175],a2:[70,175],w1:[146,60],w2:[144,62],props:[{t:"wall",x:150,side:"r"}],focus:[78,152,13]}],
+ steps:["Parate frente a la pared con las manos apoyadas a la altura del pecho.","Llevá una pierna atrás, bien estirada, con el talón apoyado y la punta mirando a la pared.","Doblá la rodilla de adelante y acercá la cadera a la pared hasta sentir la pantorrilla de atrás."],
+ key:"El talón de atrás no se despega del piso.",err:"Levantar el talón o girar el pie para afuera: se pierde el estiramiento.",
+ easy:"Un paso más corto.",hard:"Después, doblá un poco la rodilla de atrás para llegar más abajo."},
+{b:"H",n:"Isquiotibiales en el escalón",dose:"20 a 30 s por lado",lados:2,poses:[
+  {label:"Talón en el escalón",hip:[86,102],torso:180,a1:[138,152],a2:[86,175],f1:[3,-9],w1:[112,104],w2:[108,106],props:[{t:"step",x:122,y:156,w:48}]},
+  {label:"Cadera atrás, espalda larga",hip:[84,104],torso:140,a1:[140,152],a2:[86,175],f1:[3,-9],w1:[122,114],w2:[118,116],props:[{t:"step",x:122,y:156,w:48}],focus:[114,130,15]}],
+ steps:["Apoyá el talón en un escalón o en el borde de una silla, con la rodilla casi estirada.","Manos en el muslo y espalda derecha, como si la cabeza se alejara de la cola.","Llevá la cadera atrás e inclinate desde la cadera hasta sentir la parte de atrás del muslo."],
+ key:"Espalda larga: el movimiento sale de la cadera, no de doblar la espalda.",err:"Encorvarse para llegar más lejos con las manos.",
+ easy:"Un escalón más bajo.",hard:"Llevá la punta del pie hacia vos."},
+{b:"H",n:"Cuádriceps de pie",dose:"20 a 30 s por lado",lados:2,poses:[
+  {label:"Mano en la pared",hip:[100,102],torso:180,a1:[103,175],a2:[97,175],w1:[104,98],w2:[146,66],props:[{t:"wall",x:150,side:"r"}]},
+  {label:"Talón a la cola",hip:[100,102],torso:180,k1:[98,138],a1:[86,103],f1:[-9,4],a2:[100,175],w1:[88,100],w2:[146,66],props:[{t:"wall",x:150,side:"r"}],focus:[104,120,14]}],
+ steps:["Parate de costado a la pared y apoyá una mano para el equilibrio.","Doblá la rodilla de afuera y agarrá el empeine con la mano del mismo lado.","Llevá el talón a la cola con las rodillas juntas y la cadera un poco adelante."],
+ key:"Rodillas juntas y la cola apretada: así estira el frente del muslo.",err:"Abrir la rodilla para afuera o arquear la espalda.",
+ easy:"Con una toalla alrededor del pie si no llegás con la mano.",hard:"Sin apoyar la mano en la pared."},
+{b:"H",n:"Flexor de cadera arrodillado",dose:"20 a 30 s por lado",lados:2,poses:[
+  {label:"Una rodilla en el piso",hip:[98,136],torso:180,a1:[136,175],k2:[86,173],a2:[50,174],f2:[-2,5],w1:[124,128],w2:[120,130]},
+  {label:"Cadera adelante, brazo arriba",hip:[110,140],torso:184,a1:[136,175],k2:[89,174],a2:[53,174],f2:[-2,5],w1:[126,132],w2:[103,40],focus:[100,146,14]}],
+ steps:["Arrodillate con una pierna adelante: las dos rodillas en ángulo recto. Si molesta, poné un almohadón.","Apretá la cola y llevá la cadera hacia adelante, sin arquear la espalda.","Subí el brazo del lado de la rodilla apoyada para estirar más."],
+ key:"Cola apretada: el estiramiento se siente en el frente de la cadera de atrás.",err:"Arquear la espalda en vez de llevar la cadera adelante.",
+ easy:"Sin subir el brazo.",hard:"Inclinate apenas hacia el lado contrario al brazo arriba."},
+{b:"H",n:"Pecho en la pared",dose:"20 a 30 s por lado",lados:2,poses:[
+  {label:"Mano en la pared",hip:[96,102],torso:180,a1:[99,175],a2:[93,175],w1:[46,50],w2:[100,100],props:[{t:"wall",x:48}]},
+  {label:"Girá el cuerpo hacia afuera",hip:[101,103],torso:172,a1:[104,175],a2:[98,175],w1:[57,51],w2:[104,100],props:[{t:"wall",x:48}],focus:[112,68,13]}],
+ steps:["Parate de costado a la pared y apoyá la palma atrás, a la altura del hombro, con el brazo estirado.","Dá un paso corto hacia adelante con el pie de ese lado.","Girá despacio el pecho hacia el lado contrario hasta sentir el pecho y el frente del hombro."],
+ key:"Hombro bajo y lejos de la oreja.",err:"Girar de golpe o subir el hombro: tiene que ser suave.",
+ easy:"La mano más abajo, a la altura de la cintura.",hard:"La mano más arriba, por encima del hombro."},
+{b:"H",n:"Postura del niño",dose:"30 a 40 s",poses:[
+  {label:"En cuatro patas",hip:[88,134],torso:95,k1:[90,172],k2:[90,172],a1:[54,174],a2:[54,174],f1:[-9,2],f2:[-9,2],w1:[140,174],w2:[136,174],hd:100},
+  {label:"Cola a los talones",hip:[58,152],torso:78,k1:[90,172],k2:[90,172],a1:[54,174],a2:[54,174],f1:[-9,2],f2:[-9,2],w1:[158,174],w2:[154,174],hd:55,hl:14,focus:[80,146,16]}],
+ steps:["Ponete en cuatro patas, con las rodillas un poco separadas.","Llevá la cola hacia los talones y estirá los brazos adelante, con las manos en el piso.","Aflojá la cabeza hacia el piso y respirá lento, llevando el aire a la espalda."],
+ key:"Respirá lento y dejá que la espalda se afloje en cada exhalación.",err:"Apurar el estiramiento o forzar las rodillas.",
+ easy:"Con un almohadón entre la cola y los talones.",hard:"Llevá las manos hacia un costado para estirar el lado de la espalda."});
+Object.assign(MUS,{"Gemelos en la pared":["pantorrillas"],"Isquiotibiales en el escalón":["piernas"],"Cuádriceps de pie":["piernas"],
+  "Flexor de cadera arrodillado":["piernas","gluteos"],"Pecho en la pared":["pecho","hombros"],"Postura del niño":["espalda","hombros"]});
 EX.forEach(e=>{e.m=MUS[e.n]||[]});
 const musTxt=e=>{const t=(e.m||[]).map(k=>MUS_TXT[k]);return t.length?t.length>1?t.slice(0,-1).join(", ")+" y "+t[t.length-1]:t[0]:""};
-const musPill=e=>e.m&&e.m.length?`<span class="pill mus"><i></i>Trabaja ${esc(musTxt(e))}</span>`:"";
+const musPill=e=>e.m&&e.m.length?`<span class="pill mus"><i></i>${e.b==="H"?"Estira":"Trabaja"} ${esc(musTxt(e))}</span>`:"";
 
+Object.assign(TEMPO,{"Gemelos en la pared":[2.4,4,1.8,0.8],"Isquiotibiales en el escalón":[2.4,4,1.8,0.8],"Cuádriceps de pie":[2.2,4,1.8,0.8],
+  "Flexor de cadera arrodillado":[2.4,4,1.8,0.8],"Pecho en la pared":[2.4,4,1.8,0.8],"Postura del niño":[2.6,4.5,2,0.8]});
 Object.assign(HOLD,{"Flexiones de brazos":0.3,"Flexiones en pica":0.3,"Remo con mochila":0.6,"Press de hombros con mochila":0.4});
+/* Codos (14/12/2026, observación de Jeremías): el libro dobla algunos codos para el lado equivocado (codo para arriba).
+   Lado del codo por pose, según hacia dónde mira la figura (→ -1, ← +1). core.js no se toca. Control: el codo apunta abajo o atrás. */
+const CODOS={"Sentadilla con pausa":[[-1,-1],[-1,-1]],"Elevación de talones":[[-1,-1],[-1,-1]],"Sentadilla con salto":[[-1,-1],[-1,-1]],
+  "Puente de glúteos":[[1,1],[1,1]],"Puente a una pierna":[[1,1],[1,1]],"Flexiones en pica":[[1,1],[1,1]],"Paso del oso":[[1,1],[1,1]]};
+EX.forEach(E=>{const c=CODOS[E.n];if(c)E.poses.forEach((p,i)=>{if(c[i])p.es=c[i].slice()})});
 const lerp=(a,b,u)=>a+(b-a)*u, lp=(A,B,u)=>[lerp(A[0],B[0],u),lerp(A[1],B[1],u)];
 const ease=u=>0.5-0.5*Math.cos(Math.PI*Math.min(1,Math.max(0,u)));
 function mix(p0,p1,u){
@@ -674,12 +723,12 @@ function markSlot(k,L,on){const a=[...doneL(k)];if(on)a.push(L);else{const j=a.l
 function dayCount(d){const bl=dayBlocks(d),k=dk(d);let n=0;bl.forEach((_,i)=>{if(slotDone(k,bl,i))n++});return[n,bl.length]}
 const satKey=d=>dk(d.getDay()===0?addD(d,-1):d);
 /* Bloques de más de 3: la app usa 3 y rota. Con 4 queda afuera uno por vez (como en el libro); con más, avanza de a 3. */
-function rotSet(L){const list=EX.map((e,i)=>({e,i})).filter(o=>o.e.b===L),n=list.length;if(n<=3||L==="G")return{use:list,out:[]};
+function rotSet(L){const list=EX.map((e,i)=>({e,i})).filter(o=>o.e.b===L),n=list.length;if(n<=3||L==="G"||L==="H")return{use:list,out:[]};
   const r=S.rot[L]||0,s=n===4?r+1:3*r,keep=new Set([0,1,2].map(j=>(s+j)%n));return{use:list.filter((_,j)=>keep.has(j)),out:list.filter((_,j)=>!keep.has(j))}}
 function blockEx(L){return rotSet(L).use}
 function benched(L){const o=rotSet(L).out;return o.length?{n:o.map(x=>x.e.n).join(" · ")}:null}
 function holdSecs(E,ph){const m=/(\d+) a (\d+) s\b/.exec(E.dose);if(!m)return null;const lo=+m[1],hi=+m[2];return[lo,Math.round((lo+hi)/10)*5,hi][ph.hold]}
-function verText(E,ph){return ph.ver==="easy"?"Si dudás, más fácil: "+E.easy:ph.ver==="hard"?"Si llegaste al tope, un escalón más: "+E.hard:"Versión de la ficha. Si te sobran 5 o más, sumá la mochila."}
+function verText(E,ph){if(E.b==="H")return"Llegá hasta una tensión suave, nunca dolor. Respirá lento y aflojá un poco más en cada exhalación.";return ph.ver==="easy"?"Si dudás, más fácil: "+E.easy:ph.ver==="hard"?"Si llegaste al tope, un escalón más: "+E.hard:"Versión de la ficha. Si te sobran 5 o más, sumá la mochila."}
 function streak(){const t=today();let n=0;for(let i=0;i<500;i++){const d=addD(t,-i),wd=d.getDay();
   if(wd===0||wd===6){if(S.walk[satKey(d)]&&wd===6)n++;continue}
   if(doneL(dk(d)).length)n++;else if(i===0)continue;else break}return n}
@@ -735,6 +784,7 @@ function rHoy(){
       <p class="muted small">¿Querés sumar fuerza igual? Elegí un bloque en Ejercicios.</p>`;
   }
   h+=`<div class="card slot"><span class="tag">G</span><div class="info"><h3>${BLOCKS.G}</h3><div class="exs">Opcional · ${EX.filter(e=>e.b==="G").map(e=>esc(e.n)).join(" · ")}</div><p class="muted small" style="margin-top:4px">${bl.length?"Entrada en calor antes del primer bloque.":"Para un día liviano, además de la caminata."}</p><button class="btn sm ghost" style="margin-top:8px" data-start="G">Empezar</button></div></div>`;
+  h+=`<div class="card slot"><span class="tag">H</span><div class="info"><h3>${BLOCKS.H}</h3><div class="exs">Opcional · ${EX.filter(e=>e.b==="H").map(e=>esc(e.n)).join(" · ")}</div><p class="muted small" style="margin-top:4px">${bl.length?"Al terminar los bloques, o al final del día, para aflojar.":"Para aflojar el cuerpo en un día liviano."} Unos 6 minutos.</p><button class="btn sm ghost" style="margin-top:8px" data-start="H">Empezar</button></div></div>`;
   h+=`</div><div class="stack">`+weekStrip(t)+remCard()+`</div></div>`;
   $("#view").innerHTML=h;
   $("#view").querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startBlock(b.dataset.start,k));
@@ -755,7 +805,7 @@ function rEj(){
   Object.keys(BLOCKS).forEach(L=>h+=`<button class="chip" data-f="${L}" aria-pressed="${filt===L}">${lock(L)?"🔒 ":""}${L} · ${BLOCKS[L]}</button>`);
   h+=`</div>`;
   if(filt!=="T"&&lock(filt))h+=`<p class="muted small">Incluido en la suscripción.</p>${subLink()}`;
-  else if(filt!=="T")h+=`<div class="row" style="justify-content:space-between"><p class="muted small" style="flex:1;min-width:180px">Bloque ${filt}: ${filt==="G"?"cuatro movimientos de movilidad seguidos. Sirve de entrada en calor o para un día liviano; no suma al plan.":(n=>n>4?n+" ejercicios: la app usa tres por vez y los va rotando.":n>3?"cuatro ejercicios, la app usa tres y rota el cuarto.":"tres ejercicios seguidos.")(EX.filter(e=>e.b===filt).length)}</p><button class="btn sm" data-start="${filt}">Hacer bloque ${filt}</button></div>`;
+  else if(filt!=="T")h+=`<div class="row" style="justify-content:space-between"><p class="muted small" style="flex:1;min-width:180px">Bloque ${filt}: ${filt==="H"?"seis estiramientos sostenidos, de 20 a 30 s por lado. Para aflojar al final del día o después de los bloques; no suma al plan.":filt==="G"?"cuatro movimientos de movilidad seguidos. Sirve de entrada en calor o para un día liviano; no suma al plan.":(n=>n>4?n+" ejercicios: la app usa tres por vez y los va rotando.":n>3?"cuatro ejercicios, la app usa tres y rota el cuarto.":"tres ejercicios seguidos.")(EX.filter(e=>e.b===filt).length)}</p><button class="btn sm" data-start="${filt}">Hacer bloque ${filt}</button></div>`;
   h+=`<div class="grid">`;
   EX.forEach((e,i)=>{if(filt!=="T"&&e.b!==filt)return;
     if(lock(e.b)){h+=`<button class="excard" data-lock="${i}" style="opacity:.75"><div class="fig" style="filter:grayscale(1)">${svg(staticPose(e))}</div><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="tag sm">${e.b}</span><h3>🔒 ${esc(e.n)}</h3></div><span class="dose">Incluido en la suscripción</span></button>`;return}
@@ -908,8 +958,10 @@ setInterval(()=>{
 const P={on:false};
 function startBlock(L,dateKey){
   if(!L)return;if(L==="G")dateKey=null;if(esBasico()&&!BASICO_BLOQUES.includes(L)){openDlg(`<div class="head"><div><h2 style="font-size:28px">Bloque ${esc(L)}</h2></div>${XBTN}</div>${subCard("Incluido en la suscripción")}`);return}
-  const ph=phase(weekInfo(today()).pw),exs=blockEx(L),seq=[];
-  for(let r=1;r<=ph.rounds;r++){exs.forEach((o,j)=>{seq.push({k:"prep",r,j,o,dur:r===1&&j===0?5:(j===0?3:5)});seq.push({k:"work",r,j,o,dur:holdSecs(o.e,ph)})});
+  let ph=phase(weekInfo(today()).pw);const exs=blockEx(L),seq=[];
+  if(L==="H"){dateKey=null;ph={...ph,rounds:1,rest:0};
+    exs.forEach((o,j)=>{const n=o.e.lados||1;for(let l=1;l<=n;l++){seq.push({k:"prep",r:1,j,o,lado:n>1?l:0,dur:j===0&&l===1?5:l>1?4:6});seq.push({k:"work",r:1,j,o,lado:n>1?l:0,dur:holdSecs(o.e,ph)})}})}
+  else for(let r=1;r<=ph.rounds;r++){exs.forEach((o,j)=>{seq.push({k:"prep",r,j,o,dur:r===1&&j===0?5:(j===0?3:5)});seq.push({k:"work",r,j,o,dur:holdSecs(o.e,ph)})});
     if(r<ph.rounds)seq.push({k:"rest",r,dur:ph.rest})}
   seq.push({k:"done"});
   Object.assign(P,{on:true,L,dateKey,ph,exs,seq,i:-1,paused:false,tStart:Date.now()});
@@ -919,7 +971,7 @@ function startBlock(L,dateKey){
    <div class="pl-top"><span class="tag">${L}</span><div><div class="eyebrow">Bloque ${L} · ${BLOCKS[L]}</div><div class="muted small" id="pl-round"></div></div>
     <button class="iconbtn" id="pl-x" aria-label="Salir del bloque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <div class="segs" id="pl-segs">${exs.map(()=>"<i><b></b></i>").join("")}</div>
-   <div class="pl-scheme"><b>Circuito</b> ${ph.rounds} vueltas × ${exs.length} ejercicios · ${ph.rest} s de descanso al final de cada vuelta</div>
+   <div class="pl-scheme">${L==="H"?`<b>Una vuelta</b> ${exs.length} estiramientos · ${esc(exs[0].e.dose)} · sin rebotar, hasta una tensión suave`:`<b>Circuito</b> ${ph.rounds} vueltas × ${exs.length} ejercicios · ${ph.rest} s de descanso al final de cada vuelta`}</div>
    <ol class="pl-list" id="pl-list">${exs.map((o,j)=>`<li><span>${j+1}</span>${esc(o.e.n)}<small>${esc(o.e.dose)}</small></li>`).join("")}</ol>
    <div id="pl-main" class="pl-body"></div></div>`;
   $("#pl-x").onclick=()=>{if(P.seq[P.i]?.k==="done"||confirm("¿Salir del bloque? No se marca como hecho."))closePlayer()};
@@ -950,7 +1002,7 @@ function drawStep(){const s=P.s,ph=P.ph;
   if(s.k==="rest"){E=P.exs[0].e;head=`<div class="phase rest">Descanso · respirá</div><div class="pl-name">Próxima vuelta</div><p class="muted">${P.exs.map(o=>esc(o.e.n)).join(" → ")}</p>`;
     btn=`<button class="btn ghost sm" id="pl-plus">+15 s</button><button class="btn" id="pl-next">Seguir ya</button>`}
   else{E=s.o.e;const prep=s.k==="prep",hs=P.dur;
-    head=`<div class="phase ${prep?"prep":"work"}">${prep?(s.j===0?"Preparate":"Siguiente · cambiá de posición"):"Ejercicio "+(s.j+1)+" de "+P.exs.length}</div>
+    head=`<div class="phase ${prep?"prep":"work"}">${prep?(s.lado===2?"Cambiá de lado":s.j===0?"Preparate":"Siguiente · cambiá de posición"):(E.b==="H"?"Estiramiento ":"Ejercicio ")+(s.j+1)+" de "+P.exs.length+(s.lado?" · lado "+s.lado:"")}</div>
       <div class="pl-name"><span class="pl-num">${s.j+1}</span>${esc(E.n)}</div><div class="row" style="gap:6px"><span class="pill hot"><b>${prep?esc(E.dose):(hs?"Sostené "+hs+" s":esc(E.dose))}</b></span>${musPill(E)}</div>
       <p class="muted small" style="margin-top:6px">${esc(verText(E,ph))}</p>`;
     body=`<div class="kv"><b>La clave</b>${esc(E.key)}</div><details class="more"><summary>Paso a paso y error común</summary><ol class="steps">${E.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="kv bad"><b>Error común</b>${esc(E.err)}</div></details>`;
