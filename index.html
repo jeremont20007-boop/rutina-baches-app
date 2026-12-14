@@ -715,8 +715,8 @@ function rHoy(){
   const t=today(),k=dk(t),wi=weekInfo(t),ph=phase(wi.pw),bl=dayBlocks(t),wd=t.getDay();
   let h=`<div class="row"><span class="pill hot"><b>Semana ${wi.pw} de 8</b> · ${ph.name}</span>${wi.cycle>1?`<span class="pill">Ciclo ${wi.cycle}</span>`:""}<span class="pill">${cap(fmtD(t))}</span></div>`;
   if(wi.pre)h+=`<div class="note">Tu plan arranca el lunes ${fmtS(pk(S.start))}. Hasta entonces, probá los bloques con los valores de la semana 1. Cambiás la fecha en Progreso › Ajustes.</div>`;
-  if(esBasico())h+=`<div class="card stack" id="regalo-fin"><p><b>Tu regalo terminó:</b> seguís gratis con Sentadilla y Abdomen.</p>${subLink()}</div>`;
-  else{const rg=regaloHasta();if(rg)h+=`<div class="note" id="regalo-vig">Regalo: tenés la app completa hasta el ${fmtS(rg)}.</div>`}
+  if(esBasico())h+=`<div class="card stack" id="regalo-fin"><p><b>${enPrueba()?"Tu prueba gratis terminó":"Tu regalo terminó"}:</b> seguís gratis con Sentadilla y Abdomen.</p>${enPrueba()?`<p class="muted small">¿Qué te pareció? <a href="#sugerencias" style="color:var(--accent)">Contanos</a>.</p>`:""}${subLink()}</div>`;
+  else{const rg=regaloHasta();if(rg)h+=enPrueba()?`<div class="note" id="regalo-vig">Prueba gratis: tenés la app completa hasta el ${fmtS(rg)}. ¿Qué te está pareciendo? <a href="#sugerencias" style="color:var(--accent)">Contanos</a>.</div>`:`<div class="note" id="regalo-vig">Regalo: tenés la app completa hasta el ${fmtS(rg)}.</div>`}
   h+=`<div class="cols"><div class="stack">`;
   if(bl.length){
     const first=bl.findIndex((_,i)=>!slotDone(k,bl,i));
@@ -1025,14 +1025,18 @@ const subCard=t=>`<div class="card stack" style="text-align:center" data-sub><h3
 /* Versión de Play Store (TWA): Google no permite enlazar ni nombrar el pago externo dentro de la app. */
 const PLAY=(()=>{let p=Q.get("src")==="play"||document.referrer.startsWith("android-app://");
   try{if(p)localStorage.setItem("rdb.play","1");else p=localStorage.getItem("rdb.play")==="1"}catch(e){}return p})();
+/* Prueba gratis sin tarjeta (13/12/2026): la da el servidor (propiedad PRUEBA_DIAS) al primer ingreso de un Gmail nuevo. */
+/* Link del libro (14/12/2026): ?libro=baches30 en el PDF del libro y de la Rutina de 10 minutos → 30 días; si no, 15. */
+const LIBRO=(()=>{let v="";try{v=(new URLSearchParams(location.search).get("libro")||"").trim().toLowerCase();if(v)localStorage.setItem("rdb.libro",v);else v=localStorage.getItem("rdb.libro")||""}catch(e){}return v})();
+const PRUEBA_DIAS=LIBRO?30:15,enPrueba=()=>{const a=authGet();return!!(GATE_ON&&a&&a.prueba)};
 function gate(msg){
   const g=$("#gate");g.hidden=false;document.body.style.overflow="hidden";
   g.innerHTML=`<div class="gate-in"><div class="fig" style="max-width:200px;margin:0 auto">${svg(staticPose(EX[0]))}</div>
    <div class="eyebrow">Rutina de los baches</div><h1>Ingresá</h1>
-   <p class="muted">${PLAY?"Entrá con el Gmail de tu suscripción.":"Entrá con el Gmail con el que te suscribiste en Hotmart."}</p>
+   <p class="muted">Entrá con tu Gmail. La primera vez tenés <b>${PRUEBA_DIAS} días gratis, sin tarjeta</b>.${PLAY?"":" Si te suscribiste en Hotmart, usá ese mismo Gmail."}</p>
    <div id="gbtn" style="min-height:44px;display:flex;justify-content:center;margin:16px 0"></div>
    <p id="gmsg" class="small" role="status">${msg||""}</p>
-   ${CFG.sales_url&&!PLAY?`<p class="muted small">¿Todavía no te suscribiste? <a href="${esc(CFG.sales_url)}" style="color:var(--accent)">Probá 7 días gratis</a></p>`:""}
+   ${CFG.sales_url&&!PLAY?`<p class="muted small">¿Ya querés suscribirte? <a href="${esc(CFG.sales_url)}" style="color:var(--accent)">Ver la suscripción</a></p>`:""}
    <p class="muted small">¿Te suscribiste con otro mail? Escribinos y lo asociamos a tu Gmail.</p></div>`;
   const init=()=>{google.accounts.id.initialize({client_id:CFG.client_id,callback:onCred,ux_mode:"popup",auto_select:false});
     google.accounts.id.renderButton($("#gbtn"),{theme:"filled_black",size:"large",text:"signin_with",shape:"pill",locale:"es-419"})};
@@ -1040,12 +1044,12 @@ function gate(msg){
   else{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=init;
     s.onerror=()=>{$("#gmsg").textContent="No se pudo cargar el ingreso de Google. Revisá la conexión y volvé a abrir la app."};document.head.appendChild(s)}
 }
-async function onCred(r){const m=$("#gmsg");m.style.color="";m.textContent="Verificando tu suscripción…";
-  try{const res=await fetch(CFG.api_url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"check",idToken:r.credential})});
+async function onCred(r){const m=$("#gmsg");m.style.color="";m.textContent="Verificando tu acceso…";
+  try{const res=await fetch(CFG.api_url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"check",idToken:r.credential,libro:LIBRO||undefined})});
     const d=await res.json();
     if(d.ok){const prev=authGet();if((prev&&prev.email!==d.email)||!d.recetario){try{localStorage.removeItem(RKEY)}catch(e){}REC.data=null;REC.st="";delete S.ref;if(prev&&prev.email!==d.email)delete S.compras;save()}
       const nivel=d.nivel==="basico"?"basico":"completo",hasta=+d.hasta>0?+d.hasta:0,until=Math.min(Date.now()+DIAS_SIN_CONEXION*864e5,hasta||Infinity);
-      authSet({email:d.email,tok:d.tok||"",recetario:!!d.recetario,nivel,hasta,until,at:Date.now()});$("#gate").hidden=true;$("#gate").innerHTML="";document.body.style.overflow="";boot();return}
+      authSet({email:d.email,tok:d.tok||"",recetario:!!d.recetario,nivel,hasta,until,prueba:!!d.prueba,at:Date.now()});$("#gate").hidden=true;$("#gate").innerHTML="";document.body.style.overflow="";boot();return}
     m.style.color="var(--bad)";
     m.textContent=d.error==="inactivo"?`${d.email} no tiene una suscripción activa. Si te suscribiste con otro mail, avisanos.`:"No pudimos validar el ingreso. Probá de nuevo."}
   catch(e){m.style.color="var(--bad)";m.textContent="Sin conexión. Conectate para ingresar."}}
@@ -1108,7 +1112,8 @@ const REF_PUBLICO=false;
 const REF_ON=(REF_PUBLICO||Q.get("ref")==="1"&&Q.get("dev")==="1")&&!PLAY&&!!CFG.api_url, RKEY="rdb.rec";
 const nrm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const offline=()=>navigator.onLine===false;
-async function apiPost(o){if(esBasico())return{ok:false,error:"basico"};const a=authGet()||{};const r=await fetch(CFG.api_url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({tok:a.tok||""},o))});return r.json()}
+const API_BASICO=["sugerir","missugerencias"]; /* en modo básico solo se pueden mandar y ver sugerencias (13/12/2026) */
+async function apiPost(o){if(esBasico()&&API_BASICO.indexOf(o.action)<0)return{ok:false,error:"basico"};const a=authGet()||{};const r=await fetch(CFG.api_url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({tok:a.tok||""},o))});return r.json()}
 const banner11=(k,t,b)=>`<div class="banner ${k}" role="${k==="err"?"alert":"status"}"><b>${esc(t)}</b>${b?esc(b):""}</div>`;
 const backBtn=(href,txt)=>`<a class="back" href="${href}">‹ ${txt}</a>`;
 /* «‹ Volver»: si la pantalla anterior es la de destino, usa Atrás; si no, reemplaza la entrada (no ensucia el historial) */
@@ -1233,7 +1238,6 @@ async function sugCargar(){
   if(view==="sugerencias"&&$("#sug-lista")){$("#sug-lista").innerHTML=sugLista();bindSugLista()}}
 function bindSugLista(){const b=$("#sug-reintentar");if(b)b.onclick=()=>{SUG.lista=null;$("#sug-lista").innerHTML=sugLista();sugCargar()}}
 function rSug(){
-  if(esBasico()){$("#view").innerHTML=`${backBtn("#progreso","Progreso")}${subCard("Sugerencias")}`;return}
   $("#view").innerHTML=`${backBtn("#progreso","Progreso")}<div><h2 style="font-size:30px">Sugerencias</h2><p class="muted">Contanos qué mejorarías. Te respondemos acá.</p></div>
   <div id="sug-msg">${SUG.msg}</div>
   <div class="card stack"><div><div class="lbl" id="sug-lt">Qué tipo de sugerencia es</div><div class="types" role="group" aria-labelledby="sug-lt">${TIPOS_SUG.map(t=>`<button data-tipo="${t}" aria-pressed="${SUG.tipo===t}">${t}</button>`).join("")}</div></div>

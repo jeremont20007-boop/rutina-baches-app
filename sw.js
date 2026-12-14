@@ -1,5 +1,5 @@
 /* Service worker de Rutina de los baches. La versión la pone build.py. */
-const VERSION = "f0f9f68ee1";
+const VERSION = "d8901adc4e";
 const SHELL = "rdb-shell-" + VERSION;
 const FONTS = "rdb-fonts";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
