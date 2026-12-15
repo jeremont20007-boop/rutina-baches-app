@@ -10,7 +10,7 @@ const CX = 100, HIPW = 9, SHW = 15;
 const FRONTAL = new Set(["Sentadilla lateral", "Abducción de costado"]);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let HOT, HOT2, renderer, scene, cam, ctr, fig, propG, S, host = null, curName = null, front = false, lastProps = null;
+let HOT, HOT2, renderer, scene, cam, ctr, fig, propG, S, host = null, curName = null, front = false, lastProps = null, camAuto = false;
 const up = new THREE.Vector3(0, 1, 0);
 
 function P(q, z) {
@@ -123,7 +123,7 @@ export function attach(el, name, mus) {
   scene.background = new THREE.Color(bg);
   if (ro) ro.disconnect(); ro = new ResizeObserver(resize); ro.observe(el); resize();
   if (name !== curName) {
-    curName = name; front = FRONTAL.has(name); lastProps = undefined;
+    curName = name; front = FRONTAL.has(name); lastProps = undefined; camAuto = true;
     cam.position.set(190, 150, 330); ctr.target.set(0, 70, 0); ctr.update();
   }
   muscles(mus);
@@ -147,6 +147,9 @@ export function draw(b, props) {
   /* sillas, barras y escalones: se rearman solo si cambian (mix interpola sus números); mochila y rueda siguen a las manos */
   const key = JSON.stringify((props || []).map(o => (o.t === "front" || o.t === "wheel") ? o.t + (o.k || "") : o));
   if (key !== lastProps) { buildProps(props); lastProps = key; }
+  /* pared del lado de la cámara (15/12/2026): tapaba la figura; la cámara arranca del otro lado. Solo al abrir el ejercicio, no pisa lo que gire el usuario. */
+  if (camAuto) { camAuto = false; const w = (props || []).find(o => o.t === "wall");
+    if (w && w.x - CX > hipC.x) { cam.position.set(-190, 150, 330); ctr.update(); } }
   const mid = w1.clone().lerp(w2, .5);
   propG.children.forEach(m => {
     if (m.userData.bag) m.position.set(mid.x, mid.y - 6, mid.z);
