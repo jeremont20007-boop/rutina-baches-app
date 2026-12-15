@@ -1,10 +1,15 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.rutinadelosbaches.app",
-    "sha256_cert_fingerprints": [
-      "DC:83:DD:C5:4F:42:18:8E:5D:6C:A8:A4:0E:87:59:FB:70:C4:2F:96:D1:19:7D:54:23:FE:17:AC:8C:02:4B:37"
-    ]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.rutinadelosbaches.app",
+      "sha256_cert_fingerprints": [
+        "DC:83:DD:C5:4F:42:18:8E:5D:6C:A8:A4:0E:87:59:FB:70:C4:2F:96:D1:19:7D:54:23:FE:17:AC:8C:02:4B:37",
+        "40:44:89:82:97:35:3B:DE:48:21:B1:B5:6D:04:75:54:D7:C0:55:2A:F4:DE:70:D3:F1:87:85:79:8E:05:09:7B"
+      ]
+    }
   }
-}]
+]
